@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="Strength Lab"/>
+<title>Strength Lab</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0f0f0f;font-family:Georgia,'Times New Roman',serif;color:#e8e4dc;max-width:600px;margin:0 auto;min-height:100vh;}
+button,input,a{font-family:Georgia,'Times New Roman',serif;outline:none;}
+button{cursor:pointer;}
+input{outline:none;-webkit-appearance:none;}
+a{text-decoration:none;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:#111;}
+::-webkit-scrollbar-thumb{background:#333;border-radius:2px;}
+
+/* Header */
+#hdr{background:linear-gradient(135deg,#1a1a1a,#222);border-bottom:1px solid #2a2a2a;padding:16px 16px 12px;}
+#hdr-row{display:flex;justify-content:space-between;align-items:flex-start;}
+#hdr-title{font-size:22px;font-weight:700;letter-spacing:4px;color:#e8673a;}
+#hdr-sub{font-size:10px;color:#555;letter-spacing:1px;margin-top:3px;}
+.stat-box{text-align:center;background:#1e1e1e;border-radius:8px;padding:6px 12px;}
+.stat-num{font-size:18px;font-weight:700;color:#e8673a;}
+.stat-lbl{font-size:9px;color:#555;}
+
+/* Alert */
+#alert{background:#2a1a0a;border:1px solid #6b3a1a;padding:9px 14px;font-size:12px;color:#f0a870;}
+
+/* Tabs */
+#tabs{display:flex;background:#111;border-bottom:1px solid #1a1a1a;position:sticky;top:0;z-index:100;}
+.tab{flex:1;padding:11px 2px;background:none;border:none;border-bottom:2px solid transparent;color:#444;font-size:10px;letter-spacing:.5px;cursor:pointer;text-transform:uppercase;}
+.tab.active{color:#e8673a;border-bottom:2px solid #e8673a;}
+
+/* Content */
+#content{padding:14px;}
+.sec-title{font-size:11px;letter-spacing:3px;color:#e8673a;text-transform:uppercase;margin-top:20px;margin-bottom:5px;}
+.sec-note{font-size:11px;color:#555;margin-bottom:12px;}
+
+/* Cards */
+.card{background:#161616;border:1px solid #222;border-radius:10px;margin-bottom:8px;overflow:hidden;}
+.card-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;}
+
+/* Library */
+.cat-hdr{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:16px;margin-bottom:8px;}
+.ex-name{font-size:14px;font-weight:600;color:#e8e4dc;}
+.ex-meta{font-size:11px;margin-top:3px;}
+.chevron{font-size:18px;color:#555;transition:transform .2s;display:inline-block;}
+.ex-body{padding:0 14px 14px;border-top:1px solid #222;display:none;}
+.ex-body.open{display:block;}
+.warn-box{background:#2a1a0a;border:1px solid #6b3a1a;border-radius:6px;padding:8px 12px;font-size:12px;color:#f0a870;margin:12px 0 8px;}
+.cue-title{font-size:9px;letter-spacing:2px;color:#555;margin-top:12px;margin-bottom:8px;}
+.cue-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.cue-num{font-size:13px;font-weight:700;flex-shrink:0;width:18px;}
+.cue-text{font-size:12px;color:#ccc;line-height:1.5;}
+.link-btn{display:block;padding:10px 14px;border-radius:8px;color:#fff;font-size:12px;margin-bottom:8px;}
+.link-yt{background:#cc0000;}
+.link-ref{background:#1a2a3a;}
+.link-disclaimer{font-size:10px;color:#444;margin-top:4px;font-style:italic;}
+.resource-card{display:flex;gap:14px;align-items:flex-start;background:#161616;border:1px solid #222;border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+.resource-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.resource-name{font-size:13px;font-weight:700;}
+.resource-desc{font-size:11px;color:#888;margin-top:3px;line-height:1.5;}
+
+/* Filter btns */
+.filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-btn{padding:7px 14px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;color:#666;font-size:11px;cursor:pointer;}
+.filter-btn.active{background:#2a1a0a;border-color:#e8673a;color:#e8673a;}
+
+/* Program */
+.day-card{background:#161616;border:1px solid #222;border-radius:10px;margin-bottom:14px;overflow:hidden;}
+.day-hdr{padding:14px;display:flex;justify-content:space-between;align-items:center;background:#1a1a1a;}
+.day-label{font-size:14px;font-weight:700;letter-spacing:2px;}
+.day-focus{font-size:11px;color:#888;margin-top:2px;}
+.start-btn{padding:8px 16px;border:none;border-radius:6px;color:#fff;font-size:12px;cursor:pointer;}
+.ex-list{padding:8px 14px;}
+.ex-row{border-bottom:1px solid #1e1e1e;padding:7px 0;}
+.ex-row-name{font-size:13px;font-weight:600;color:#ddd;}
+.ex-row-sets{font-size:11px;color:#e8673a;margin-top:2px;}
+.ex-row-equip{font-size:11px;color:#666;}
+.ex-row-note{font-size:11px;color:#555;font-style:italic;margin-top:2px;}
+
+/* Workout */
+.w-card{background:#161616;border:1px solid #222;border-radius:10px;margin-bottom:10px;padding:14px;}
+.w-card.done{border-color:#2a3a2a;}
+.w-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.w-name{font-size:14px;font-weight:700;}
+.w-equip{font-size:11px;color:#777;margin-top:3px;}
+.w-count{font-size:20px;font-weight:700;}
+.w-note{font-size:11px;color:#555;font-style:italic;margin:6px 0;}
+.set-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.set-btn{padding:7px 14px;background:#222;border:1px solid #333;border-radius:6px;color:#aaa;font-size:12px;cursor:pointer;}
+.set-btn.done{background:#1a3a1a;border-color:#5cb87a;color:#5cb87a;}
+.note-input{width:100%;background:#0f0f0f;border:1px solid #1e1e1e;border-radius:6px;padding:8px 10px;color:#aaa;font-size:11px;}
+.switch-row{display:flex;gap:8px;margin-bottom:10px;}
+.switch-btn{flex:1;padding:10px;background:#161616;border:1px solid #2a2a2a;border-radius:8px;color:#555;font-size:12px;cursor:pointer;}
+.save-btn{width:100%;padding:14px;background:#e8673a;border:none;border-radius:10px;color:#fff;font-size:14px;cursor:pointer;font-weight:700;letter-spacing:2px;margin-top:4px;}
+
+/* Body */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.metric-card{background:#161616;border-radius:10px;padding:14px 12px;}
+.metric-val{font-size:20px;font-weight:700;}
+.metric-label{font-size:10px;color:#888;margin-top:3px;letter-spacing:1px;}
+.metric-sub{font-size:10px;color:#555;margin-top:2px;}
+.seg-row{margin-bottom:10px;}
+.seg-top{display:flex;justify-content:space-between;margin-bottom:4px;}
+.seg-bar-bg{background:#222;border-radius:4px;height:6px;}
+.seg-bar-fill{border-radius:4px;height:6px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.form-label{font-size:10px;color:#666;letter-spacing:1px;margin-bottom:4px;}
+.form-input{width:100%;background:#161616;border:1px solid #2a2a2a;border-radius:6px;padding:9px 10px;color:#e8e4dc;font-size:14px;}
+
+/* Week grid */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:20px;}
+.week-day{background:#161616;border-radius:8px;padding:9px 4px;text-align:center;}
+.week-day-name{font-size:9px;color:#555;margin-bottom:5px;}
+.week-day-tag{font-size:10px;font-weight:700;}
+.week-day-focus{font-size:8px;color:#555;margin-top:3px;line-height:1.3;}
+.week-day-rest{font-size:9px;color:#444;margin-top:6px;}
+
+/* Phase + tips */
+.phase-card{background:#161616;border-radius:8px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tip-card{background:#161616;border-radius:8px;padding:12px;display:flex;gap:10px;align-items:flex-start;}
+
+/* Panels */
+.panel{display:none;}
+.panel.active{display:block;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="hdr">
+  <div id="hdr-row">
+    <div>
+      <div id="hdr-title">STRENGTH LAB</div>
+      <div id="hdr-sub">Shoulder-Safe · Band + Dumbbell · Tirzepatide</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <div class="stat-box"><div class="stat-num" id="stat-wk">0</div><div class="stat-lbl">This wk</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total</div></div>
+    </div>
+  </div>
+</div>
+<div id="alert">⚠️ Right shoulder: <strong>no pressing · no overhead · no lateral raises</strong></div>
+
+<!-- Tabs -->
+<div id="tabs">
+  <button class="tab active" onclick="showTab('library')">Learn</button>
+  <button class="tab" onclick="showTab('program')">Plan</button>
+  <button class="tab" onclick="showTab('workout')">Train</button>
+  <button class="tab" onclick="showTab('progress')">Body</button>
+  <button class="tab" onclick="showTab('schedule')">Schedule</button>
+</div>
+
+<div id="content">
+
+  <!-- ── LEARN ── -->
+  <div id="panel-library" class="panel active">
+    <div class="sec-title">Exercise Library</div>
+    <div class="sec-note">Tap any exercise for coaching cues + video and reference links</div>
+    <div class="filter-row" id="lib-filters"></div>
+    <div id="lib-body"></div>
+    <div class="sec-title">Key Resource Sites</div>
+    <div id="resources"></div>
+  </div>
+
+  <!-- ── PLAN ── -->
+  <div id="panel-program" class="panel">
+    <div class="sec-title">3-Day Rotating Program</div>
+    <div class="sec-note">Mon/Wed/Fri or any 3 non-consecutive days · ~35–45 min</div>
+    <div id="program-body"></div>
+  </div>
+
+  <!-- ── TRAIN ── -->
+  <div id="panel-workout" class="panel">
+    <div class="sec-title" id="workout-title">Active Session</div>
+    <div class="sec-note" id="workout-date"></div>
+    <div id="workout-body"></div>
+    <div class="switch-row" id="switch-row"></div>
+    <button class="save-btn" onclick="saveSession()">💾 Save Session</button>
+  </div>
+
+  <!-- ── BODY ── -->
+  <div id="panel-progress" class="panel">
+    <div class="sec-title">Current Metrics — Jun 5, 2026</div>
+    <div class="metrics-grid" id="metrics-grid"></div>
+    <div class="sec-title">Trend Charts</div>
+    <div id="charts"></div>
+    <div class="sec-title">Segmental Lean — Jun 5</div>
+    <div id="segmental"></div>
+    <div class="sec-title">Log New InBody Scan</div>
+    <div class="sec-note">Enter values after your next scan to update your charts.</div>
+    <div class="form-grid">
+      <div><div class="form-label">Weight (lbs)</div><input class="form-input" id="f-weight" type="number" step="0.1" placeholder="—"/></div>
+      <div><div class="form-label">SMM (lbs)</div><input class="form-input" id="f-smm" type="number" step="0.1" placeholder="—"/></div>
+      <div><div class="form-label">Body Fat %</div><input class="form-input" id="f-pbf" type="number" step="0.1" placeholder="—"/></div>
+      <div><div class="form-label">Visceral Fat Lvl</div><input class="form-input" id="f-vfl" type="number" step="1" placeholder="—"/></div>
+    </div>
+    <button class="save-btn" onclick="logScan()">+ Log Scan Entry</button>
+  </div>
+
+  <!-- ── SCHEDULE ── -->
+  <div id="panel-schedule" class="panel">
+    <div class="sec-title">Weekly Rotation</div>
+    <div class="week-grid" id="week-grid"></div>
+    <div class="sec-title">Surgery Phases</div>
+    <div id="phases"></div>
+    <div class="sec-title">Tirzepatide + Muscle Tips</div>
+    <div class="tip-grid" id="tips"></div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const INBODY = [
+  {date:'2026-04-02',weight:303.0,smm:101.0,pbf:41.1,vfl:null},
+  {date:'2026-04-24',weight:293.9,smm:102.5,pbf:38.4,vfl:null},
+  {date:'2026-05-07',weight:289.8,smm:97.0, pbf:40.8,vfl:null},
+  {date:'2026-06-05',weight:281.0,smm:98.5, pbf:37.7,vfl:20},
+];
+const TARGETS = {weight:262,smm:98,pbf:34,vfl:15};
+const SEGMENTAL = [
+  {label:'Right Arm',lbs:10.05,pct:107.1},
+  {label:'Left Arm', lbs:9.83, pct:104.6},
+  {label:'Trunk',    lbs:74.5, pct:99.7},
+  {label:'Right Leg',lbs:28.22,pct:108.1},
+  {label:'Left Leg', lbs:28.46,pct:109.0},
+];
+
+const LIBRARY = [
+  {category:'Lower Body',color:'#e8673a',exercises:[
+    {name:'Romanian Deadlift (RDL)',muscles:'Hamstrings, Glutes, Lower Back',difficulty:'Beginner–Intermediate',
+     videoUrl:'https://www.youtube.com/watch?v=KYIJdN2gBmQ',videoLabel:'Dumbbell RDL Tutorial',
+     refUrl:'https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift',refLabel:'Sweat: RDL Form Guide',
+     warning:null,
+     cues:['Feet shoulder-width, soft knee bend (not locked)','Hinge at hips — push them back, not down','Dumbbells stay close to legs, almost grazing shins','Back stays flat (neutral spine) the entire movement','Stop when you feel hamstring tension — don\'t round','Drive hips forward to stand — glutes and hamstrings power this']},
+    {name:'Goblet Squat',muscles:'Quads, Glutes, Core',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=gm4ln6PO4rc',videoLabel:'How to PROPERLY Goblet Squat',
+     refUrl:'https://www.muscleandstrength.com/exercises/dumbbell-goblet-squat',refLabel:'Muscle & Strength: Goblet Squat',
+     warning:'Hold dumbbell with both hands centered — no load on right shoulder joint.',
+     cues:['Hold ONE dumbbell with both hands at chest height','Feet shoulder-width, toes slightly out','Sit down between your knees — elbows track inside knees','Chest stays up, back flat','Descend until thighs are parallel (or just below)','Drive through heels to stand, squeeze glutes at top']},
+    {name:'Banded Glute Bridge',muscles:'Glutes, Hamstrings, Core',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=OUgsJ8-Vi0E',videoLabel:'Banded Glute Bridge Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Lie on back, knees bent, feet flat on floor hip-width apart','Place band across hip bones (hold ends to sides)','Drive hips straight up — squeeze glutes hard at top','Hold 1–2 seconds at top before lowering','Keep ribs down — don\'t hyperextend lower back','Lower slowly (2-count), repeat']},
+    {name:'Banded Lateral Walk',muscles:'Glute Medius, Hip Abductors',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=PaFMnbFlgY0',videoLabel:'Banded Lateral Walk Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Band around ankles (or just above knees for less intensity)','Slight squat position — stay low throughout','Step laterally, keeping tension in band at all times','Don\'t let feet come together between steps','Keep toes pointing forward — resist turning out','Control the movement — slow is harder']},
+    {name:'Single-Leg RDL',muscles:'Hamstrings, Glutes, Balance',difficulty:'Intermediate',
+     videoUrl:'https://www.youtube.com/watch?v=FwYXyyClwJ0',videoLabel:'Single-Leg RDL Tutorial',
+     refUrl:'https://www.muscleandstrength.com/exercises/',refLabel:'Muscle & Strength Exercise Guide',
+     warning:'Hold dumbbell in left hand only. Right arm free or lightly touching wall for balance.',
+     cues:['Hold ONE dumbbell in LEFT hand (keeps right shoulder unloaded)','Stand on working leg with soft knee bend','Hinge forward, letting free leg rise behind you','Hips stay square — don\'t let them rotate open','Lower until torso is roughly parallel to floor','3-count down, drive through heel to return']},
+  ]},
+  {category:'Upper Body',color:'#4a9eca',exercises:[
+    {name:'Single-Arm Dumbbell Row',muscles:'Lats, Rhomboids, Rear Delt, Biceps',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=tLnlWj7LQ34',videoLabel:'Buff Dudes: Single-Arm Row Tutorial',
+     refUrl:'https://www.muscleandstrength.com/exercises/one-arm-dumbbell-row.html',refLabel:'Muscle & Strength: DB Row Guide',
+     warning:'⚠️ RIGHT ARM: passive brace on knee only. Zero pulling with right arm.',
+     cues:['LEFT ARM ONLY — right arm just braces on knee','Hinge forward, back flat and roughly parallel to floor','Pull elbow back toward hip — not up toward ear','Think "elbow to pocket" — drives the lat','Shoulder blade retracts at the top','Lower slowly under control — 2-count down']},
+    {name:'Band Pull-Apart',muscles:'Rear Delts, Rhomboids, Upper Back',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=v3ICkM8rl44',videoLabel:'Band Pull-Apart Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Grip band wide — hands slightly wider than shoulders','Arms straight out in front at chest height','Pull band apart by squeezing shoulder blades together','End position: band touches chest, arms wide','Thumbs point up (supinated) — better rear delt activation','Controlled return — don\'t let band snap back']},
+    {name:'Band Face Pull',muscles:'Rear Delts, Rotator Cuff, Upper Traps',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=V8dZ3pyiCBo',videoLabel:'Band Face Pull Tutorial',
+     refUrl:'https://support.runna.com/en/articles/7978879-banded-face-pulls-exercise-tutorial',refLabel:'Runna: Face Pull Setup Guide',
+     warning:'⚠️ Keep elbows below shoulder height. Stop if right shoulder protests.',
+     cues:['Anchor band at eye level in door anchor','Step back until there\'s moderate tension with arms extended','Pull toward your FACE — not your chest','Elbows flare UP and OUT as you pull (like a double bicep pose)','Pause at face with hands near ears','Excellent posture and rotator cuff health exercise']},
+    {name:'Band Tricep Pushdown',muscles:'Triceps',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=vB5OHsJ3EME',videoLabel:'Band Tricep Pushdown Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Anchor band high in door anchor','Stand close, grip band/handles with palms down','PIN elbows at sides — they don\'t move','Press down by straightening arms fully','Squeeze triceps at full extension','Slow controlled return — 2-count up']},
+    {name:'Band Seated Row',muscles:'Mid Back, Lats, Biceps',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=GZbfZ033f74',videoLabel:'Band Seated Row Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Anchor band low (door anchor at floor level)','Sit on floor, legs extended, slight knee bend','Sit tall — don\'t hunch','Pull band to lower ribs/belly button','Squeeze shoulder blades together at the end','Elbows stay close to body throughout']},
+  ]},
+  {category:'Core',color:'#5cb87a',exercises:[
+    {name:'Dead Bug',muscles:'Deep Core (TVA), Anti-Extension',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=4XLEnwUr1d8',videoLabel:'Dead Bug Exercise Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Lie on back, arms straight up, knees bent 90° in the air','PRESS lower back firmly into the floor — hold it there','Slowly lower ONE arm + OPPOSITE leg toward floor','Stop before lower back lifts — that\'s your range','Return and switch sides. Breathe out as you extend','The BACK staying flat is more important than range of motion']},
+    {name:'Pallof Press',muscles:'Obliques, TVA, Anti-Rotation Core',difficulty:'Beginner–Intermediate',
+     videoUrl:'https://www.youtube.com/watch?v=ArNwGDkpkBs',videoLabel:'Pallof Press Tutorial',
+     refUrl:'https://bodybuilding-wizard.com/resistance-band-pallof-press/',refLabel:'Bodybuilding Wizard: Pallof Press',
+     warning:null,
+     cues:['Anchor band at mid-height (belly button level)','Stand perpendicular to the anchor, feet shoulder-width','Hold band at chest with both hands','Press straight OUT — resist the rotation pull','Hold 1–2 seconds fully extended','Return to chest and repeat. The harder you resist, the better']},
+    {name:'Forearm Plank',muscles:'Core, Glutes',difficulty:'Beginner',
+     videoUrl:'https://www.youtube.com/watch?v=pSHjTRCQxIw',videoLabel:'Forearm Plank Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:'Forearms only — no wrist/shoulder pressure.',
+     cues:['Forearms on floor, elbows under shoulders','Body forms a straight line — head to heels','SQUEEZE glutes and brace abs like you\'re about to be punched','Don\'t let hips sag or pike up','Breathe normally — don\'t hold breath','If hips sag before time is up, stop and rest']},
+    {name:'Band Chop (Low-to-High)',muscles:'Obliques, Rotational Core',difficulty:'Beginner–Intermediate',
+     videoUrl:'https://www.youtube.com/watch?v=6L8QE5M3GR4',videoLabel:'Band Wood Chop Tutorial',
+     refUrl:'https://www.acefitness.org/resources/everyone/exercise-library/',refLabel:'ACE Exercise Library',
+     warning:null,
+     cues:['Anchor band at LOW position on door','Stand sideways to anchor, hold band with both hands','Pull band diagonally from low (hip level) to high (opposite shoulder)','ROTATE through the TORSO — not just the arms','Arms stay relatively straight — this is a core rotation move','Pivot back foot on the way up for full rotation']},
+  ]},
+];
+
+const RESOURCES = [
+  {name:'ACE Exercise Library',url:'https://www.acefitness.org/resources/everyone/exercise-library/',desc:'46 resistance band + 38 dumbbell exercises with photos. Filter by body part or equipment.',color:'#e8673a'},
+  {name:'NASM Exercise Library',url:'https://www.nasm.org/resource-center/exercise-library',desc:'Evidence-based form guides and muscle diagrams from certified trainers.',color:'#4a9eca'},
+  {name:'Muscle & Strength',url:'https://www.muscleandstrength.com/exercises',desc:'Detailed guides with photos, video demos, and common mistakes to avoid.',color:'#5cb87a'},
+  {name:'Jeff Nippard (YouTube)',url:'https://www.youtube.com/@JeffNippard',desc:'Science-based form breakdowns. Best channel for understanding WHY each cue matters.',color:'#f0a050'},
+];
+
+const PROGRAM = [
+  {id:'A',label:'Day A',focus:'Lower Body + Core',color:'#e8673a',exercises:[
+    {id:'rdl',         name:'Romanian Deadlift',       equip:'2×25 lb dumbbells',                   sets:3,reps:'10–12',        note:'Hinge at hips, soft knee. Keep back flat.'},
+    {id:'goblet',      name:'Goblet Squat',            equip:'One 25 lb dumbbell',                  sets:3,reps:'12–15',        note:'Both hands centered — no shoulder load.'},
+    {id:'leg-press',   name:'Band Leg Press',          equip:'Green/Black band, door anchor (low)', sets:3,reps:'15',           note:'Lie on back, press through heels.'},
+    {id:'glute-bridge',name:'Banded Glute Bridge',     equip:'Band across hips',                    sets:3,reps:'15–20',        note:'Drive hips up, squeeze 1 sec at top.'},
+    {id:'lat-walk',    name:'Banded Lateral Walk',     equip:'Yellow/Blue band at ankles',          sets:3,reps:'20 steps/side',note:'Knees soft, stay low throughout.'},
+    {id:'dead-bug',    name:'Dead Bug',                 equip:'Bodyweight',                          sets:3,reps:'8 each side',  note:'Press lower back into floor.'},
+    {id:'pallof',      name:'Pallof Press',             equip:'Band, door anchor (mid)',             sets:3,reps:'10 each side', note:'Anti-rotation — resist the pull.'},
+  ]},
+  {id:'B',label:'Day B',focus:'Upper Body + Core',color:'#4a9eca',exercises:[
+    {id:'row-left',    name:'Single-Arm DB Row (LEFT)', equip:'25 lb dumbbell',                      sets:3,reps:'10–12',        note:'⚠️ Right arm passive — brace on knee only.'},
+    {id:'pull-apart',  name:'Band Pull-Apart',          equip:'Yellow/Blue band',                    sets:3,reps:'15',           note:'Hold wide, pull apart at chest height.'},
+    {id:'face-pull',   name:'Band Face Pull',           equip:'Yellow/Blue, door anchor (eye)',      sets:3,reps:'15',           note:'Elbows high, pull to forehead.'},
+    {id:'curl-left',   name:'Bicep Curl (LEFT only)',   equip:'Yellow/Blue band under foot',         sets:3,reps:'12–15',        note:'⚠️ Right arm: only if completely pain-free.'},
+    {id:'tricep',      name:'Band Tricep Pushdown',     equip:'Blue/Green, door anchor (high)',      sets:3,reps:'12–15',        note:'Elbows pinned at sides.'},
+    {id:'chop',        name:'Band Chop (low-to-high)',  equip:'Band, door anchor (low)',             sets:3,reps:'10 each side', note:'Rotate through torso, not arms.'},
+    {id:'bridge-hold', name:'Glute Bridge Hold',        equip:'Bodyweight',                          sets:3,reps:'30 sec',       note:'Level hips, breathe steady.'},
+  ]},
+  {id:'C',label:'Day C',focus:'Lower Body Power + Core',color:'#5cb87a',exercises:[
+    {id:'squat-band',  name:'Banded Squat',             equip:'Green band + bodyweight',             sets:4,reps:'12',           note:'Band adds hip abduction challenge.'},
+    {id:'rdl-single',  name:'Single-Leg RDL',           equip:'One 25 lb dumbbell (left hand)',      sets:3,reps:'8–10 each leg',note:'3-count eccentric on the way down.'},
+    {id:'step-up',     name:'Step-Up',                  equip:'Bodyweight or one 25 lb dumbbell',   sets:3,reps:'10 each leg',  note:'Drive through heel of working leg.'},
+    {id:'band-kick',   name:'Banded Glute Kickback',    equip:'Ankle strap + Blue/Green band',      sets:3,reps:'15 each leg',  note:'Anchor low, hinge slightly forward.'},
+    {id:'calf-raise',  name:'Calf Raise',               equip:'Bodyweight or dumbbells',            sets:3,reps:'20',           note:'Full range — heel below step if available.'},
+    {id:'plank',       name:'Forearm Plank',            equip:'Bodyweight',                         sets:3,reps:'30–45 sec',    note:'On forearms. No shoulder stress.'},
+    {id:'band-row',    name:'Band Seated Row',          equip:'Blue/Green, door anchor (low)',       sets:3,reps:'12–15',        note:'Sit on floor, pull band to ribs.'},
+  ]},
+];
+
+const WEEK_DAYS  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WEEK_PLAN  = ['A','Rest','B','Rest','C','Rest','Rest'];
+const PHASES = [
+  {phase:'Now → Surgery',  color:'#e8673a',desc:'Full program. Build the base. Lower body heavy.',icon:'🏋️'},
+  {phase:'Wk 1–2 Post-Op', color:'#cc4444',desc:'Lower body + core ONLY. Zero arm work.',icon:'🚫'},
+  {phase:'Wk 3–6',         color:'#f0a050',desc:'Light band work as PT clears. Follow surgeon\'s protocol.',icon:'🩺'},
+  {phase:'Month 2+',       color:'#5cb87a',desc:'Progressive shoulder reload under PT guidance.',icon:'📈'},
+];
+const TIPS = [
+  {icon:'🥩',tip:'180–200g protein/day — hard floor, not a goal'},
+  {icon:'⏱️',tip:'40–50g protein within 2 hrs post-workout'},
+  {icon:'📊',tip:'Add reps before weight. Hit top of range 2× before going heavier'},
+  {icon:'😴',tip:'7–9 hrs sleep — growth hormone peaks in deep sleep'},
+  {icon:'💧',tip:'GLP-1s blunt thirst. Hydrate intentionally pre-workout'},
+  {icon:'🦵',tip:'Legs = 60–70% of muscle mass. Priority #1'},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentTab     = 'library';
+let currentDayId   = 'A';
+let sessionKey     = null;
+let completedSets  = {};
+let sessionNotes   = {};
+let libFilter      = 'All';
+let openExercise   = null;
+
+function loadLS(k,fb){ try{return JSON.parse(localStorage.getItem(k)??'null')??fb;}catch{return fb;} }
+function saveLS(k,v) { try{localStorage.setItem(k,JSON.stringify(v));}catch{} }
+
+let workoutLog = loadLS('sl_log', {});
+let bodyLog    = loadLS('sl_body',[]);
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function allBodyData() {
+  const extra = bodyLog.filter(e => !INBODY.find(h => h.date===e.date));
+  return [...INBODY, ...extra].sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function updateStats() {
+  const now = new Date();
+  const keys = Object.keys(workoutLog);
+  const wk = keys.filter(k => (now - new Date(k.split('_')[0]))/86400000 < 7).length;
+  document.getElementById('stat-wk').textContent    = wk;
+  document.getElementById('stat-total').textContent = keys.length;
+}
+
+// ── Tab navigation ────────────────────────────────────────────────────────────
+function showTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const tabBtns = document.querySelectorAll('.tab');
+  const map = ['library','program','workout','progress','schedule'];
+  tabBtns[map.indexOf(name)].classList.add('active');
+}
+
+// ── LEARN tab ─────────────────────────────────────────────────────────────────
+function buildLibrary() {
+  // Filters
+  const fr = document.getElementById('lib-filters');
+  ['All','Lower Body','Upper Body','Core'].forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'filter-btn' + (f===libFilter?' active':'');
+    b.textContent = f;
+    b.onclick = () => { libFilter=f; buildLibrary(); };
+    fr.appendChild(b);
+  });
+
+  const lb = document.getElementById('lib-body');
+  lb.innerHTML = '';
+  const cats = libFilter==='All' ? LIBRARY : LIBRARY.filter(c=>c.category===libFilter);
+
+  cats.forEach(cat => {
+    const ch = document.createElement('div');
+    ch.className = 'cat-hdr';
+    ch.style.color = cat.color;
+    ch.textContent = cat.category;
+    lb.appendChild(ch);
+
+    cat.exercises.forEach(ex => {
+      const key = cat.category+'-'+ex.name;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.id = 'card-'+key.replace(/[^a-z0-9]/gi,'_');
+
+      const hdr = document.createElement('div');
+      hdr.className = 'card-hdr';
+      hdr.innerHTML = `
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-meta" style="color:${cat.color}">${ex.muscles} · <span style="color:#777">${ex.difficulty}</span></div>
+        </div>
+        <span class="chevron" id="chev-${card.id}">${openExercise===key?'▴':'▾'}</span>`;
+      hdr.onclick = () => toggleEx(key, cat.color, ex, card.id);
+      card.appendChild(hdr);
+
+      const body = document.createElement('div');
+      body.className = 'ex-body' + (openExercise===key?' open':'');
+      body.id = 'body-'+card.id;
+
+      let html = '';
+      if(ex.warning) html += `<div class="warn-box">⚠️ ${ex.warning}</div>`;
+      html += '<div class="cue-title">COACHING CUES</div>';
+      ex.cues.forEach((c,i) => {
+        html += `<div class="cue-row"><span class="cue-num" style="color:${cat.color}">${i+1}</span><span class="cue-text">${c}</span></div>`;
+      });
+      html += `<div style="margin-top:12px">
+        <a href="${ex.videoUrl}" target="_blank" class="link-btn link-yt">▶ ${ex.videoLabel}</a>
+        <a href="${ex.refUrl}" target="_blank" class="link-btn link-ref">📖 ${ex.refLabel}</a>
+        <div class="link-disclaimer">Links open in your browser</div>
+      </div>`;
+      body.innerHTML = html;
+      card.appendChild(body);
+      lb.appendChild(card);
+    });
+  });
+
+  // Resources
+  const res = document.getElementById('resources');
+  res.innerHTML = '';
+  RESOURCES.forEach(r => {
+    res.innerHTML += `<a href="${r.url}" target="_blank" class="resource-card">
+      <div class="resource-dot" style="background:${r.color}"></div>
+      <div>
+        <div class="resource-name" style="color:${r.color}">${r.name}</div>
+        <div class="resource-desc">${r.desc}</div>
+      </div>
+    </a>`;
+  });
+}
+
+function toggleEx(key, color, ex, cardId) {
+  openExercise = openExercise===key ? null : key;
+  buildLibrary();
+}
+
+// ── PLAN tab ──────────────────────────────────────────────────────────────────
+function buildProgram() {
+  const pb = document.getElementById('program-body');
+  pb.innerHTML = '';
+  PROGRAM.forEach(d => {
+    let exHtml = d.exercises.map(ex => `
+      <div class="ex-row">
+        <div class="ex-row-name">${ex.name}</div>
+        <div class="ex-row-sets">${ex.sets} × ${ex.reps}</div>
+        <div class="ex-row-equip">${ex.equip}</div>
+        <div class="ex-row-note">${ex.note}</div>
+      </div>`).join('');
+    pb.innerHTML += `
+      <div class="day-card">
+        <div class="day-hdr" style="border-left:4px solid ${d.color}">
+          <div>
+            <div class="day-label" style="color:${d.color}">${d.label}</div>
+            <div class="day-focus">${d.focus}</div>
+          </div>
+          <button class="start-btn" style="background:${d.color}" onclick="startSession('${d.id}')">Start →</button>
+        </div>
+        <div class="ex-list">${exHtml}</div>
+      </div>`;
+  });
+}
+
+// ── TRAIN tab ─────────────────────────────────────────────────────────────────
+function startSession(dayId) {
+  currentDayId = dayId;
+  const key = today()+'_'+dayId;
+  sessionKey = key;
+  completedSets = workoutLog[key]?.sets  || {};
+  sessionNotes  = workoutLog[key]?.notes || {};
+  buildWorkout();
+  showTab('workout');
+}
+
+function buildWorkout() {
+  const day = PROGRAM.find(d=>d.id===currentDayId);
+  document.getElementById('workout-title').textContent = `Active Session — ${day.label}: ${day.focus}`;
+  document.getElementById('workout-date').textContent  = today()+' · Tap sets to check off';
+
+  const wb = document.getElementById('workout-body');
+  wb.innerHTML = '';
+  day.exercises.forEach(ex => {
+    const arr = Array.from({length:ex.sets},(_,i)=>i+1);
+    const n   = arr.filter(s=>completedSets[ex.id+'_'+s]).length;
+    const isDone = n===ex.sets;
+
+    const card = document.createElement('div');
+    card.className = 'w-card'+(isDone?' done':'');
+    card.id = 'wcard-'+ex.id;
+
+    let setBtns = arr.map(s => {
+      const k = ex.id+'_'+s;
+      const chk = !!completedSets[k];
+      return `<button class="set-btn${chk?' done':''}" id="sbtn-${k}" onclick="toggleSet('${ex.id}',${s})">${chk?'✓':'Set '+s}</button>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="w-top">
+        <div>
+          <div class="w-name">${ex.name}</div>
+          <div class="w-equip">${ex.equip} · ${ex.reps}</div>
+        </div>
+        <div class="w-count" id="wcount-${ex.id}" style="color:${isDone?'#5cb87a':'#888'}">${n}/${ex.sets}</div>
+      </div>
+      <div class="w-note">${ex.note}</div>
+      <div class="set-row" id="setrow-${ex.id}">${setBtns}</div>
+      <input class="note-input" placeholder="Band used / weight / how it felt..." 
+             value="${(sessionNotes[ex.id]||'').replace(/"/g,'&quot;')}"
+             oninput="sessionNotes['${ex.id}']=this.value"/>`;
+    wb.appendChild(card);
+  });
+
+  // Switch row
+  const sr = document.getElementById('switch-row');
+  sr.innerHTML = '';
+  PROGRAM.forEach(d => {
+    const b = document.createElement('button');
+    b.className = 'switch-btn';
+    b.textContent = d.label;
+    if(d.id===currentDayId){ b.style.borderColor=d.color; b.style.color=d.color; }
+    b.onclick = () => startSession(d.id);
+    sr.appendChild(b);
+  });
+}
+
+function toggleSet(exId, setNum) {
+  const k = exId+'_'+setNum;
+  completedSets[k] = !completedSets[k];
+
+  const btn = document.getElementById('sbtn-'+k);
+  if(btn){ btn.className = 'set-btn'+(completedSets[k]?' done':''); btn.textContent = completedSets[k]?'✓':'Set '+setNum; }
+
+  const day = PROGRAM.find(d=>d.id===currentDayId);
+  const ex  = day.exercises.find(e=>e.id===exId);
+  const arr = Array.from({length:ex.sets},(_,i)=>i+1);
+  const n   = arr.filter(s=>completedSets[exId+'_'+s]).length;
+  const isDone = n===ex.sets;
+
+  const cnt  = document.getElementById('wcount-'+exId);
+  const card = document.getElementById('wcard-'+exId);
+  if(cnt){ cnt.textContent=n+'/'+ex.sets; cnt.style.color=isDone?'#5cb87a':'#888'; }
+  if(card){ card.className='w-card'+(isDone?' done':''); }
+}
+
+function saveSession() {
+  if(!sessionKey) return;
+  workoutLog[sessionKey] = {sets:completedSets, notes:sessionNotes, dayId:currentDayId, date:today()};
+  saveLS('sl_log', workoutLog);
+  updateStats();
+  alert('Session saved! 💪');
+}
+
+// ── BODY tab ──────────────────────────────────────────────────────────────────
+function buildProgress() {
+  const data   = allBodyData();
+  const latest = data[data.length-1];
+
+  // Metrics
+  const mg = document.getElementById('metrics-grid');
+  mg.innerHTML = '';
+  [
+    {label:'Weight',       val:latest.weight+' lbs', sub:'Target: '+TARGETS.weight+' lbs', color:'#e8673a'},
+    {label:'Muscle (SMM)', val:latest.smm+' lbs',    sub:'Hold ≥ 98 lbs',                 color:'#4a9eca'},
+    {label:'Body Fat %',   val:latest.pbf+'%',        sub:'Target: '+TARGETS.pbf+'%',       color:'#f0a050'},
+    {label:'Visceral Fat', val:'Lvl '+(latest.vfl??'—'), sub:'Target: ≤ '+TARGETS.vfl,     color:'#cc4444'},
+  ].forEach(m => {
+    mg.innerHTML += `<div class="metric-card">
+      <div class="metric-val" style="color:${m.color}">${m.val}</div>
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-sub">${m.sub}</div>
+    </div>`;
+  });
+
+  // Charts
+  const ch = document.getElementById('charts');
+  ch.innerHTML = '';
+  [
+    {key:'weight',label:'WEIGHT',unit:' lbs',color:'#e8673a',target:TARGETS.weight},
+    {key:'smm',   label:'SKELETAL MUSCLE MASS',unit:' lbs',color:'#4a9eca',target:TARGETS.smm},
+    {key:'pbf',   label:'BODY FAT %',unit:'%',color:'#f0a050',target:TARGETS.pbf},
+  ].forEach(cfg => {
+    const pts = data.filter(d=>d[cfg.key]!=null);
+    ch.appendChild(buildChart(pts, d=>d[cfg.key], cfg.color, cfg.target, cfg.unit, cfg.label));
+  });
+
+  // Segmental
+  const seg = document.getElementById('segmental');
+  seg.innerHTML = '';
+  SEGMENTAL.forEach(s => {
+    const fill = s.pct>=100 ? '#5cb87a' : '#e8673a';
+    seg.innerHTML += `<div class="seg-row">
+      <div class="seg-top">
+        <span style="font-size:11px;color:#aaa">${s.label}</span>
+        <span style="font-size:11px;font-weight:700;color:${fill}">${s.lbs} lbs · ${s.pct}%</span>
+      </div>
+      <div class="seg-bar-bg"><div class="seg-bar-fill" style="width:${Math.min(s.pct,120)}%;background:${fill}"></div></div>
+    </div>`;
+  });
+}
+
+function buildChart(data, accessor, color, target, unit, label) {
+  const vals = data.map(accessor);
+  const allV = target!=null ? [...vals,target] : vals;
+  const mn = Math.min(...allV)*0.97, mx = Math.max(...allV)*1.03;
+  const W=280, H=60, P=6;
+  const px = i => P + (i/(data.length-1))*(W-P*2);
+  const py = v => H - P - ((v-mn)/(mx-mn))*(H-P*2);
+
+  const last  = vals[vals.length-1];
+  const delta = last - vals[vals.length-2];
+  const dStr  = (delta>0?'+':'')+delta.toFixed(1);
+  const dCol  = delta>0 ? '#e8673a' : '#5cb87a';
+
+  let svgPts = data.map((d,i)=>`${px(i)},${py(accessor(d))}`).join(' ');
+  let dots   = data.map((d,i)=>`<circle cx="${px(i)}" cy="${py(accessor(d))}" r="3" fill="${i===data.length-1?color:'#333'}" stroke="${color}" stroke-width="1.5"/>`).join('');
+  let tgtLine = target!=null ? `<line x1="${P}" y1="${py(target)}" x2="${W-P}" y2="${py(target)}" stroke="#444" stroke-width="1" stroke-dasharray="4,3"/><text x="${W-P+2}" y="${py(target)+4}" font-size="9" fill="#555">target</text>` : '';
+  let labels  = data.map((d,i)=>`<span style="font-size:9px;color:#555">${d.date.slice(5).replace('-','/')}</span>`).join('');
+
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'background:#161616;border-radius:10px;padding:12px 14px;margin-bottom:10px;';
+  wrap.innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+      <span style="font-size:11px;color:#888;letter-spacing:1px">${label}</span>
+      <span style="font-size:13px;font-weight:700;color:${color}">${last}${unit} <span style="font-size:10px;color:${dCol}">${dStr}</span></span>
+    </div>
+    <svg width="${W}" height="${H}" style="overflow:visible">
+      ${tgtLine}
+      <polyline points="${svgPts}" fill="none" stroke="${color}" stroke-width="2"/>
+      ${dots}
+    </svg>
+    <div style="display:flex;justify-content:space-between;margin-top:2px">${labels}</div>`;
+  return wrap;
+}
+
+function logScan() {
+  const w = document.getElementById('f-weight').value;
+  const s = document.getElementById('f-smm').value;
+  const p = document.getElementById('f-pbf').value;
+  const v = document.getElementById('f-vfl').value;
+  if(!w && !s && !p) { alert('Enter at least one value.'); return; }
+  const entry = {date:today(), weight:w?parseFloat(w):null, smm:s?parseFloat(s):null, pbf:p?parseFloat(p):null, vfl:v?parseFloat(v):null};
+  bodyLog = [...bodyLog.filter(e=>e.date!==today()), entry].sort((a,b)=>a.date.localeCompare(b.date));
+  saveLS('sl_body', bodyLog);
+  ['f-weight','f-smm','f-pbf','f-vfl'].forEach(id=>document.getElementById(id).value='');
+  buildProgress();
+  alert('Scan logged!');
+}
+
+// ── SCHEDULE tab ──────────────────────────────────────────────────────────────
+function buildSchedule() {
+  const wg = document.getElementById('week-grid');
+  wg.innerHTML = '';
+  WEEK_DAYS.forEach((day,i) => {
+    const a = WEEK_PLAN[i];
+    const d = PROGRAM.find(x=>x.id===a);
+    wg.innerHTML += `<div class="week-day" style="border-top:3px solid ${d?d.color:'#2a2a2a'}">
+      <div class="week-day-name">${day}</div>
+      ${d ? `<div class="week-day-tag" style="color:${d.color}">${d.label}</div><div class="week-day-focus">${d.focus}</div>`
+          : `<div class="week-day-rest">Rest</div>`}
+    </div>`;
+  });
+
+  const ph = document.getElementById('phases');
+  ph.innerHTML = '';
+  PHASES.forEach(p => {
+    ph.innerHTML += `<div class="phase-card" style="border-left:4px solid ${p.color}">
+      <div style="font-size:20px">${p.icon}</div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:${p.color};letter-spacing:1px">${p.phase}</div>
+        <div style="font-size:12px;color:#888;margin-top:3px">${p.desc}</div>
+      </div>
+    </div>`;
+  });
+
+  const tg = document.getElementById('tips');
+  tg.innerHTML = '';
+  TIPS.forEach(t => {
+    tg.innerHTML += `<div class="tip-card">
+      <div style="font-size:18px">${t.icon}</div>
+      <div style="font-size:11px;color:#999;line-height:1.5">${t.tip}</div>
+    </div>`;
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildLibrary();
+buildProgram();
+buildProgress();
+buildSchedule();
+updateStats();
+
+// Default workout day loaded but not displayed until user taps Train
+currentDayId = 'A';
+sessionKey = today()+'_A';
+completedSets = workoutLog[sessionKey]?.sets  || {};
+sessionNotes  = workoutLog[sessionKey]?.notes || {};
+buildWorkout();
+</script>
+</body>
+</html>
